@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Typography Preferences — Aggregate Data</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green: #004f3a;
+      --blue: #2a4b9b;
+      --border: #e0e0e0;
+      --bg: #f5f7fa;
+    }
+
+    body {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      background: var(--bg);
+      color: #333;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    .page-header {
+      background: var(--blue);
+      color: white;
+      padding: 20px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .page-header h1 { font-size: 20px; font-weight: 700; }
+    .page-header p  { font-size: 13px; color: rgba(255,255,255,0.75); margin-top: 2px; }
+    .back-link {
+      color: rgba(255,255,255,0.85);
+      text-decoration: none;
+      font-size: 13px;
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 7px 16px;
+      border-radius: 4px;
+      transition: background 0.15s;
+    }
+    .back-link:hover { background: rgba(255,255,255,0.15); }
+
+    /* ── Main ── */
+    .main { max-width: 1100px; margin: 28px auto; padding: 0 24px; }
+
+    /* ── Stats row ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px 22px;
+    }
+    .stat-card .stat-label { font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; }
+    .stat-card .stat-value { font-size: 32px; font-weight: 800; color: var(--blue); line-height: 1; }
+    .stat-card .stat-sub   { font-size: 12px; color: #999; margin-top: 4px; }
+
+    /* ── Charts row ── */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    .chart-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+    }
+    .chart-card h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #222;
+      margin-bottom: 4px;
+    }
+    .chart-card .chart-sub {
+      font-size: 12px;
+      color: #888;
+      margin-bottom: 20px;
+    }
+    .chart-wrap {
+      position: relative;
+      height: 360px;
+    }
+    .chart-wrap-sm {
+      position: relative;
+      height: 360px;
+    }
+
+    /* ── Cluster table ── */
+    .clusters-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .clusters-card h2 { font-size: 16px; font-weight: 700; color: #222; margin-bottom: 4px; }
+    .clusters-card .chart-sub { font-size: 12px; color: #888; margin-bottom: 20px; }
+
+    .cluster-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    .cluster-table th {
+      text-align: left;
+      padding: 10px 14px;
+      background: #f5f7fa;
+      font-weight: 600;
+      color: #555;
+      border-bottom: 2px solid var(--border);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .cluster-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .cluster-table tr:last-child td { border-bottom: none; }
+    .cluster-dot {
+      display: inline-block;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    .cluster-name { font-weight: 600; }
+    .pct-bar-wrap { display: flex; align-items: center; gap: 10px; }
+    .pct-bar-bg { flex: 1; background: #eee; border-radius: 4px; height: 8px; overflow: hidden; }
+    .pct-bar-fill { height: 100%; border-radius: 4px; }
+    .pct-label { font-size: 12px; color: #888; min-width: 34px; text-align: right; }
+    .sample { font-size: 12px; color: #999; font-style: italic; }
+
+    /* ── Distributions row ── */
+    .dist-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    /* ── Footer note ── */
+    .data-note {
+      background: #fff8e6;
+      border: 1px solid #ffd980;
+      border-radius: 6px;
+      padding: 14px 18px;
+      font-size: 13px;
+      color: #664d00;
+      margin-bottom: 24px;
+    }
+    .data-note strong { color: #4d3800; }
+
+    /* ── Add data button ── */
+    .add-data-btn {
+      display: inline-block;
+      padding: 9px 20px;
+      background: var(--blue);
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .add-data-btn:hover { background: #1d3578; }
+  </style>
+</head>
+<body>
+
+<header class="page-header">
+  <div>
+    <h1>MSE Typography Research — Aggregate Preferences</h1>
+    <p>MoneySavingExpert.com · Balance Transfer Credit Cards article · Internal design tool</p>
+  </div>
+  <a href="index.html" class="back-link">← Back to article</a>
+</header>
+
+<div class="main">
+
+  <div class="data-note">
+    <strong>Prototype data.</strong> Pre-seeded with 40 realistic synthetic responses + any live submissions from the widget. This represents what the dashboard would look like with real survey data.
+    <button class="add-data-btn" style="margin:0 0 0 16px; padding:6px 14px; font-size:12px;" onclick="addRandomEntry()">+ Simulate a submission</button>
+  </div>
+
+  <!-- Stats row -->
+  <div class="stats-row" id="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Total responses</div>
+      <div class="stat-value" id="stat-total">—</div>
+      <div class="stat-sub">all time</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Median font size</div>
+      <div class="stat-value" id="stat-font">—</div>
+      <div class="stat-sub">px</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Median line height</div>
+      <div class="stat-value" id="stat-lh">—</div>
+      <div class="stat-sub">px</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Most common cluster</div>
+      <div class="stat-value" id="stat-cluster" style="font-size:18px; padding-top:6px;">—</div>
+      <div class="stat-sub" id="stat-cluster-pct">—</div>
+    </div>
+  </div>
+
+  <!-- Scatter + Donut -->
+  <div class="charts-row">
+    <div class="chart-card">
+      <h2>Line-height vs. Font-size</h2>
+      <p class="chart-sub">Each point is one user submission. Shaded regions show cluster boundaries.</p>
+      <div class="chart-wrap">
+        <canvas id="scatter-chart"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <h2>Reader profile split</h2>
+      <p class="chart-sub">Share of submissions per cluster (outliers excluded).</p>
+      <div class="chart-wrap-sm">
+        <canvas id="donut-chart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cluster breakdown -->
+  <div class="clusters-card">
+    <h2>Cluster breakdown</h2>
+    <p class="chart-sub">How each reader group defines comfortable reading, and what that means for type scale decisions.</p>
+    <table class="cluster-table" id="cluster-table">
+      <thead>
+        <tr>
+          <th>Cluster</th>
+          <th>Responses</th>
+          <th>Share</th>
+          <th>Avg font</th>
+          <th>Avg line-ht</th>
+          <th>Avg para-sp</th>
+          <th>Design implication</th>
+        </tr>
+      </thead>
+      <tbody id="cluster-tbody"></tbody>
+    </table>
+  </div>
+
+  <!-- Distribution histograms -->
+  <div class="dist-row">
+    <div class="chart-card">
+      <h2>Font size distribution</h2>
+      <p class="chart-sub">How often each font size was chosen.</p>
+      <div class="chart-wrap" style="height:220px;">
+        <canvas id="hist-font"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <h2>Line height distribution</h2>
+      <p class="chart-sub">How often each line height was chosen.</p>
+      <div class="chart-wrap" style="height:220px;">
+        <canvas id="hist-lh"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <h2>Paragraph spacing distribution</h2>
+      <p class="chart-sub">How often each para spacing was chosen.</p>
+      <div class="chart-wrap" style="height:220px;">
+        <canvas id="hist-para"></canvas>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── Cluster definitions ──
+const CLUSTERS = [
+  {
+    id: 'small',
+    name: 'Small text',
+    color: 'rgba(148,103,189,0.75)',
+    borderColor: '#7b52a8',
+    fontRange: [12, 13],
+    lhRange:   [16, 30],
+    implication: 'Dense readers — may prefer information-dense layouts. Consider compact variant.',
+  },
+  {
+    id: 'traditional',
+    name: 'Traditionalists',
+    color: 'rgba(44,119,202,0.75)',
+    borderColor: '#1a6aaa',
+    fontRange: [14, 15],
+    lhRange:   [16, 25],
+    implication: 'Standard web defaults feel natural. Current MSE body copy close to this.',
+  },
+  {
+    id: 'bigger',
+    name: 'A bit bigger, a bit more line height',
+    color: 'rgba(44,160,101,0.75)',
+    borderColor: '#1e8f5a',
+    fontRange: [15, 16],
+    lhRange:   [24, 32],
+    implication: 'Most common cluster. Suggests 16px / 1.65 line-height as primary scale.',
+  },
+  {
+    id: 'large',
+    name: 'Large text',
+    color: 'rgba(214,84,84,0.75)',
+    borderColor: '#c04040',
+    fontRange: [17, 18],
+    lhRange:   [16, 32],
+    implication: 'May include low-vision users or those on mobile. Ensure WCAG AA at 18px.',
+  },
+  {
+    id: 'magnified',
+    name: 'Magnified',
+    color: 'rgba(255,187,40,0.85)',
+    borderColor: '#cc8800',
+    fontRange: [19, 24],
+    lhRange:   [16, 32],
+    implication: 'High accessibility need. These users likely use browser zoom too — test reflow.',
+  },
+];
+
+function classifyPoint(d) {
+  for (const c of CLUSTERS) {
+    if (d.fontSize >= c.fontRange[0] && d.fontSize <= c.fontRange[1]) return c.id;
+  }
+  return 'outlier';
+}
+
+function median(arr) {
+  if (!arr.length) return 0;
+  const s = [...arr].sort((a, b) => a - b);
+  const mid = Math.floor(s.length / 2);
+  return s.length % 2 ? s[mid] : Math.round((s[mid - 1] + s[mid]) / 2);
+}
+
+function avg(arr) {
+  return arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length * 10) / 10 : 0;
+}
+
+// ── Load data ──
+function getData() {
+  return JSON.parse(localStorage.getItem('mse_typography_data') || '[]');
+}
+
+// ── Build everything ──
+let scatterChart, donutChart, histFont, histLh, histPara;
+
+function buildDashboard() {
+  const data = getData();
+  if (!data.length) return;
+
+  // Classify
+  const classified = data.map(d => ({ ...d, cluster: classifyPoint(d) }));
+  const nonOutliers = classified.filter(d => d.cluster !== 'outlier');
+
+  // Stats
+  document.getElementById('stat-total').textContent = data.length;
+  document.getElementById('stat-font').textContent  = median(data.map(d => d.fontSize));
+  document.getElementById('stat-lh').textContent    = median(data.map(d => d.lineHeight));
+
+  // Biggest cluster
+  const clusterCounts = {};
+  nonOutliers.forEach(d => { clusterCounts[d.cluster] = (clusterCounts[d.cluster] || 0) + 1; });
+  const topClusterId = Object.entries(clusterCounts).sort((a, b) => b[1] - a[1])[0]?.[0];
+  const topCluster   = CLUSTERS.find(c => c.id === topClusterId);
+  if (topCluster) {
+    document.getElementById('stat-cluster').textContent     = topCluster.name;
+    document.getElementById('stat-cluster-pct').textContent =
+      Math.round(clusterCounts[topClusterId] / nonOutliers.length * 100) + '% of readers';
+  }
+
+  // ── Scatter ──
+  const outlierPoints = classified.filter(d => d.cluster === 'outlier').map(d => ({ x: d.fontSize, y: d.lineHeight }));
+  const datasets = CLUSTERS.map(c => ({
+    label: c.name,
+    data: classified.filter(d => d.cluster === c.id).map(d => ({ x: d.fontSize, y: d.lineHeight })),
+    backgroundColor: c.color,
+    pointRadius: 7,
+    pointHoverRadius: 9,
+  }));
+  datasets.push({
+    label: 'Outliers',
+    data: outlierPoints,
+    backgroundColor: 'rgba(160,160,160,0.5)',
+    pointRadius: 6,
+    pointHoverRadius: 8,
+  });
+
+  if (scatterChart) scatterChart.destroy();
+  scatterChart = new Chart(document.getElementById('scatter-chart'), {
+    type: 'scatter',
+    data: { datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'right', labels: { font: { size: 12 }, padding: 14, boxWidth: 12 } },
+        tooltip: {
+          callbacks: {
+            label: ctx => `Font: ${ctx.raw.x}px  LH: ${ctx.raw.y}px`,
+          }
+        }
+      },
+      scales: {
+        x: {
+          title: { display: true, text: 'Font-size (px)', font: { size: 12 } },
+          min: 10, max: 26, ticks: { stepSize: 2 }
+        },
+        y: {
+          title: { display: true, text: 'Line-height (px)', font: { size: 12 } },
+          min: 0, max: 50, ticks: { stepSize: 10 }
+        }
+      }
+    }
+  });
+
+  // ── Donut ──
+  const donutLabels = CLUSTERS.map(c => c.name);
+  const donutValues = CLUSTERS.map(c => clusterCounts[c.id] || 0);
+  const donutColors = CLUSTERS.map(c => c.color);
+
+  if (donutChart) donutChart.destroy();
+  donutChart = new Chart(document.getElementById('donut-chart'), {
+    type: 'doughnut',
+    data: {
+      labels: donutLabels,
+      datasets: [{ data: donutValues, backgroundColor: donutColors, borderWidth: 2 }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 10, boxWidth: 11 } },
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const pct = Math.round(ctx.raw / nonOutliers.length * 100);
+              return ` ${ctx.raw} responses (${pct}%)`;
+            }
+          }
+        }
+      },
+      cutout: '60%',
+    }
+  });
+
+  // ── Cluster table ──
+  const tbody = document.getElementById('cluster-tbody');
+  tbody.innerHTML = '';
+  CLUSTERS.forEach(c => {
+    const pts = classified.filter(d => d.cluster === c.id);
+    const pct = nonOutliers.length ? Math.round(pts.length / nonOutliers.length * 100) : 0;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>
+        <span class="cluster-dot" style="background:${c.color}"></span>
+        <span class="cluster-name">${c.name}</span>
+      </td>
+      <td>${pts.length}</td>
+      <td>
+        <div class="pct-bar-wrap">
+          <div class="pct-bar-bg"><div class="pct-bar-fill" style="width:${pct}%;background:${c.color}"></div></div>
+          <span class="pct-label">${pct}%</span>
+        </div>
+      </td>
+      <td>${avg(pts.map(d => d.fontSize))} px</td>
+      <td>${avg(pts.map(d => d.lineHeight))} px</td>
+      <td>${avg(pts.map(d => d.paraSpacing))} px</td>
+      <td class="sample">${c.implication}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // ── Histograms ──
+  function histData(key, min, max) {
+    const counts = {};
+    for (let v = min; v <= max; v++) counts[v] = 0;
+    data.forEach(d => { if (counts[d[key]] !== undefined) counts[d[key]]++; });
+    return {
+      labels: Object.keys(counts).map(v => v + 'px'),
+      values: Object.values(counts),
+    };
+  }
+
+  const hFont = histData('fontSize', 12, 24);
+  const hLh   = histData('lineHeight', 16, 42);
+  const hPara = histData('paraSpacing', 4, 36);
+
+  const histOpts = (label) => ({
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { font: { size: 11 } }, grid: { display: false } },
+      y: { ticks: { font: { size: 11 }, stepSize: 1 }, beginAtZero: true }
+    }
+  });
+
+  if (histFont) histFont.destroy();
+  histFont = new Chart(document.getElementById('hist-font'), {
+    type: 'bar',
+    data: { labels: hFont.labels, datasets: [{ data: hFont.values, backgroundColor: 'rgba(44,119,202,0.65)', borderRadius: 3 }] },
+    options: histOpts('Font size')
+  });
+
+  if (histLh) histLh.destroy();
+  histLh = new Chart(document.getElementById('hist-lh'), {
+    type: 'bar',
+    data: { labels: hLh.labels, datasets: [{ data: hLh.values, backgroundColor: 'rgba(44,160,101,0.65)', borderRadius: 3 }] },
+    options: histOpts('Line height')
+  });
+
+  if (histPara) histPara.destroy();
+  histPara = new Chart(document.getElementById('hist-para'), {
+    type: 'bar',
+    data: { labels: hPara.labels, datasets: [{ data: hPara.values, backgroundColor: 'rgba(255,152,0,0.65)', borderRadius: 3 }] },
+    options: histOpts('Para spacing')
+  });
+}
+
+// ── Simulate a new submission ──
+function addRandomEntry() {
+  const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  // Weight towards the middle clusters
+  const weights = [0.10, 0.18, 0.35, 0.22, 0.15]; // small, trad, bigger, large, magnified
+  const r = Math.random();
+  let cumul = 0, clusterIdx = 0;
+  for (let i = 0; i < weights.length; i++) {
+    cumul += weights[i];
+    if (r < cumul) { clusterIdx = i; break; }
+  }
+  const c = CLUSTERS[clusterIdx];
+  const entry = {
+    fontSize:   rand(c.fontRange[0], c.fontRange[1]),
+    lineHeight: rand(c.lhRange[0], c.lhRange[1]),
+    paraSpacing: rand(8, 28),
+    timestamp: Date.now(),
+  };
+  const existing = getData();
+  existing.push(entry);
+  localStorage.setItem('mse_typography_data', JSON.stringify(existing));
+  buildDashboard();
+}
+
+buildDashboard();
+</script>
+
+</body>
+</html>
