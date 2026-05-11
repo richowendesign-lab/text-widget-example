@@ -327,7 +327,7 @@
     /* Compare toggle */
     .compare-toggle {
       display: flex; border: 1px solid var(--mse-border);
-      border-radius: 4px; overflow: hidden; margin-bottom: 16px;
+      border-radius: 4px; overflow: hidden; margin-bottom: 14px;
     }
     .compare-btn {
       flex: 1; padding: 7px 8px; font-size: 12px; font-weight: 600;
@@ -337,49 +337,57 @@
     }
     .compare-btn.active { background: var(--mse-navy); color: white; }
 
-    /* Scale selector */
+    .tool-divider { border: none; border-top: 1px solid var(--mse-border); margin: 12px 0; }
+
+    /* Scale preset pills */
     .scale-label {
       font-size: 11px; font-weight: 700; text-transform: uppercase;
       letter-spacing: 0.6px; color: #888; margin-bottom: 8px;
     }
-    .scale-pills {
-      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;
-    }
+    .scale-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
     .scale-pill {
-      padding: 5px 11px; font-size: 12px; font-weight: 600;
+      padding: 4px 10px; font-size: 11.5px; font-weight: 600;
       border: 1.5px solid var(--mse-border); border-radius: 20px;
-      cursor: pointer; background: white; color: #444;
+      cursor: pointer; background: white; color: #555;
       transition: all 0.12s; font-family: inherit;
     }
     .scale-pill:hover { border-color: var(--mse-blue); color: var(--mse-blue); }
     .scale-pill.active { background: var(--mse-blue); border-color: var(--mse-blue); color: white; }
 
-    /* Current values readout */
-    .scale-readout {
-      background: #f3f5fa; border-radius: 4px;
-      padding: 10px 12px; margin-bottom: 14px;
-      display: grid; grid-template-columns: 1fr 1fr 1fr;
-      gap: 4px;
+    /* Sliders */
+    .slider-row {
+      display: grid; grid-template-columns: 100px 1fr 30px;
+      align-items: center; gap: 8px; margin-bottom: 11px;
     }
-    .readout-item { text-align: center; }
-    .readout-val { font-size: 16px; font-weight: 800; color: var(--mse-navy); line-height: 1; }
-    .readout-lbl { font-size: 10px; color: #888; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.4px; }
+    .slider-label { font-size: 12.5px; color: #333; font-weight: 500; }
+    .slider-value { font-size: 12.5px; color: #333; text-align: right; font-weight: 700; }
+    input[type=range] {
+      -webkit-appearance: none; width: 100%; height: 4px;
+      border-radius: 2px; background: #d0d4e4; outline: none; cursor: pointer;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 17px; height: 17px;
+      border-radius: 50%; background: var(--mse-blue);
+      cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+    }
 
     .tool-note { font-size: 12px; color: #555; line-height: 1.5; margin-bottom: 14px; }
+    .tool-note a { color: var(--mse-blue); font-size: 12px; }
     .tool-buttons { display: flex; gap: 8px; }
+    .btn-reset, .btn-random {
+      flex: 1; padding: 8px 0; border: 1px solid #bbbfcc;
+      background: white; border-radius: 3px; cursor: pointer;
+      font-size: 13px; font-weight: 600; color: #333;
+      font-family: inherit; transition: background 0.12s;
+    }
+    .btn-reset:hover, .btn-random:hover { background: #f0f2f8; }
     .btn-submit {
-      flex: 1; padding: 9px 0;
-      background: var(--mse-blue); color: white;
+      flex: 1; padding: 8px 0; background: var(--mse-blue); color: white;
       border: none; border-radius: 3px; cursor: pointer;
       font-size: 13px; font-weight: 700; font-family: inherit;
       transition: background 0.12s;
     }
     .btn-submit:hover { background: #1a3d8a; }
-    .btn-dismiss {
-      padding: 9px 14px; border: 1px solid #bbbfcc;
-      background: white; border-radius: 3px; cursor: pointer;
-      font-size: 13px; color: #555; font-family: inherit;
-    }
 
     /* ── Submitted overlay ── */
     #submitted-overlay {
@@ -623,9 +631,9 @@
   </div>
   <div class="tool-body">
 
-    <p class="tool-intro">Preview the new MSE type system — IBM Plex Serif + Source Sans 3. Toggle between new and current fonts, then pick a body scale that feels right.</p>
+    <p class="tool-intro">Preview the new MSE type system in context. Toggle fonts, snap to a spec preset, then fine-tune with the sliders.</p>
 
-    <!-- Compare toggle -->
+    <!-- Font set toggle -->
     <div class="scale-label">Font set</div>
     <div class="compare-toggle">
       <button class="compare-btn active" id="btn-new" onclick="setFontMode('new')">
@@ -636,38 +644,42 @@
       </button>
     </div>
 
-    <!-- Body scale selector -->
-    <div class="scale-label">Body text scale</div>
+    <hr class="tool-divider">
+
+    <!-- Spec presets -->
+    <div class="scale-label">Snap to spec preset</div>
     <div class="scale-pills">
-      <button class="scale-pill" onclick="setScale('xl')">Body XL</button>
-      <button class="scale-pill" onclick="setScale('l')">Body L</button>
-      <button class="scale-pill active" onclick="setScale('m')">Body M <span style="opacity:0.6;font-weight:400;font-size:10px">base</span></button>
-      <button class="scale-pill" onclick="setScale('s')">Body S</button>
-      <button class="scale-pill" onclick="setScale('caption')">Caption</button>
-      <button class="scale-pill" onclick="setScale('legal')">Legal</button>
+      <button class="scale-pill" id="pill-xl"      onclick="snapToPreset('xl')">Body XL</button>
+      <button class="scale-pill" id="pill-l"       onclick="snapToPreset('l')">Body L</button>
+      <button class="scale-pill active" id="pill-m" onclick="snapToPreset('m')">Body M</button>
+      <button class="scale-pill" id="pill-s"       onclick="snapToPreset('s')">Body S</button>
+      <button class="scale-pill" id="pill-caption" onclick="snapToPreset('caption')">Caption</button>
+      <button class="scale-pill" id="pill-legal"   onclick="snapToPreset('legal')">Legal</button>
     </div>
 
-    <!-- Live readout -->
-    <div class="scale-readout">
-      <div class="readout-item">
-        <div class="readout-val" id="ro-size">18px</div>
-        <div class="readout-lbl">Font size</div>
-      </div>
-      <div class="readout-item">
-        <div class="readout-val" id="ro-lh">28px</div>
-        <div class="readout-lbl">Line height</div>
-      </div>
-      <div class="readout-item">
-        <div class="readout-val" id="ro-ratio">156%</div>
-        <div class="readout-lbl">LH ratio</div>
-      </div>
+    <!-- Sliders -->
+    <div class="slider-row">
+      <span class="slider-label">Font size:</span>
+      <input type="range" id="slider-font" min="12" max="24" value="18" step="1" oninput="updateTypography()">
+      <span class="slider-value" id="val-font">18</span>
+    </div>
+    <div class="slider-row">
+      <span class="slider-label">Line height:</span>
+      <input type="range" id="slider-lh" min="16" max="42" value="28" step="1" oninput="updateTypography()">
+      <span class="slider-value" id="val-lh">28</span>
+    </div>
+    <div class="slider-row">
+      <span class="slider-label">Para spacing:</span>
+      <input type="range" id="slider-para" min="4" max="36" value="18" step="1" oninput="updateTypography()">
+      <span class="slider-value" id="val-para">18</span>
     </div>
 
-    <p class="tool-note">Headings are fixed to the spec (IBM Plex Serif 700). Body scale only affects running text.</p>
+    <p class="tool-note">Headings stay at spec sizes. <a href="#" onclick="dismissWidget(event)">Remove this tool.</a></p>
 
     <div class="tool-buttons">
-      <button class="btn-submit" onclick="submitPreference()">Submit preference</button>
-      <button class="btn-dismiss" onclick="dismissWidget()">✕</button>
+      <button class="btn-reset" onclick="resetSliders()">reset</button>
+      <button class="btn-random" onclick="randomizeSliders()">randomize</button>
+      <button class="btn-submit" onclick="submitPreference()">continue</button>
     </div>
 
   </div>
@@ -685,35 +697,70 @@
 </div>
 
 <script>
-  // ── Type scale definitions (from spec) ──
-  const SCALES = {
-    xl:      { size: 23, lh: 36, label: 'Body XL' },
-    l:       { size: 20, lh: 32, label: 'Body L' },
-    m:       { size: 18, lh: 28, label: 'Body M' },
-    s:       { size: 16, lh: 24, label: 'Body S' },
-    caption: { size: 14, lh: 20, label: 'Caption' },
-    legal:   { size: 12, lh: 16, label: 'Legal' },
+  // ── Spec presets (from design system) ──
+  const PRESETS = {
+    xl:      { size: 23, lh: 36, para: 23 },
+    l:       { size: 20, lh: 32, para: 20 },
+    m:       { size: 18, lh: 28, para: 18 },
+    s:       { size: 16, lh: 24, para: 16 },
+    caption: { size: 14, lh: 20, para: 14 },
+    legal:   { size: 12, lh: 16, para: 12 },
   };
 
-  let activeScale = 'm';
-  let activeMode  = 'new';
+  let activeMode = 'new';
 
-  function setScale(key) {
-    activeScale = key;
-    const s = SCALES[key];
+  // ── Apply CSS vars from current slider values ──
+  function updateTypography() {
+    const font = +document.getElementById('slider-font').value;
+    const lh   = +document.getElementById('slider-lh').value;
+    const para = +document.getElementById('slider-para').value;
+
+    document.getElementById('val-font').textContent = font;
+    document.getElementById('val-lh').textContent   = lh;
+    document.getElementById('val-para').textContent = para;
+
     const root = document.documentElement;
-    root.style.setProperty('--body-size',    s.size + 'px');
-    root.style.setProperty('--body-lh',      s.lh   + 'px');
-    root.style.setProperty('--para-spacing', Math.round(s.lh * 0.65) + 'px');
+    root.style.setProperty('--body-size',    font + 'px');
+    root.style.setProperty('--body-lh',      lh   + 'px');
+    root.style.setProperty('--para-spacing', para + 'px');
 
-    document.getElementById('ro-size').textContent  = s.size + 'px';
-    document.getElementById('ro-lh').textContent    = s.lh   + 'px';
-    document.getElementById('ro-ratio').textContent = Math.round(s.lh / s.size * 100) + '%';
-
-    document.querySelectorAll('.scale-pill').forEach(b => b.classList.remove('active'));
-    event.currentTarget.classList.add('active');
+    // Highlight matching preset pill, or clear all
+    highlightMatchingPill(font, lh, para);
   }
 
+  function highlightMatchingPill(font, lh, para) {
+    let matched = null;
+    for (const [key, p] of Object.entries(PRESETS)) {
+      if (p.size === font && p.lh === lh) { matched = key; break; }
+    }
+    document.querySelectorAll('.scale-pill').forEach(b => b.classList.remove('active'));
+    if (matched) document.getElementById('pill-' + matched).classList.add('active');
+  }
+
+  // ── Snap sliders to a spec preset ──
+  function snapToPreset(key) {
+    const p = PRESETS[key];
+    document.getElementById('slider-font').value = p.size;
+    document.getElementById('slider-lh').value   = p.lh;
+    document.getElementById('slider-para').value = p.para;
+    updateTypography();
+  }
+
+  // ── Reset to Body M (spec base) ──
+  function resetSliders() {
+    snapToPreset('m');
+  }
+
+  // ── Randomize ──
+  function randomizeSliders() {
+    const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    document.getElementById('slider-font').value = rand(12, 24);
+    document.getElementById('slider-lh').value   = rand(16, 42);
+    document.getElementById('slider-para').value = rand(4, 36);
+    updateTypography();
+  }
+
+  // ── Font set toggle ──
   function setFontMode(mode) {
     activeMode = mode;
     if (mode === 'current') {
@@ -731,24 +778,26 @@
     document.getElementById('font-tool').classList.toggle('collapsed');
   }
 
-  function dismissWidget() {
+  function dismissWidget(e) {
+    if (e) e.preventDefault();
     document.getElementById('font-tool').style.display = 'none';
   }
 
   function submitPreference() {
-    const s = SCALES[activeScale];
+    const font = +document.getElementById('slider-font').value;
+    const lh   = +document.getElementById('slider-lh').value;
+    const para = +document.getElementById('slider-para').value;
     const entry = {
       page:      'fonts',
-      scale:     activeScale,
-      scaleLabel: s.label,
-      fontSize:  s.size,
-      lineHeight: s.lh,
+      fontSize:  font,
+      lineHeight: lh,
+      paraSpacing: para,
       fontMode:  activeMode,
       timestamp: Date.now(),
     };
-    const existing = JSON.parse(localStorage.getItem('mse_font_pref_data') || '[]');
+    const existing = JSON.parse(localStorage.getItem('mse_typography_data') || '[]');
     existing.push(entry);
-    localStorage.setItem('mse_font_pref_data', JSON.stringify(existing));
+    localStorage.setItem('mse_typography_data', JSON.stringify(existing));
     document.getElementById('submitted-overlay').classList.add('show');
     document.getElementById('font-tool').style.display = 'none';
   }
