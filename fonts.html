@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Font preview — MoneySavingExpert design system</title>
+
+  <!-- New MSE design system fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+  <!-- Existing MSE font (for compare toggle) -->
+  <style>
+    @font-face {
+      font-family: MuseoSlab;
+      font-style: normal; font-weight: 700; font-display: swap;
+      src: url("https://cdn.monygroup.com/legacy/dtl-cdndtl.co.uk-sites/sites/fonts/moneysavingexpert/MuseoSlab/Museo_Slab_700-webfont.woff2") format("woff2"),
+           url("https://cdn.monygroup.com/legacy/dtl-cdndtl.co.uk-sites/sites/fonts/moneysavingexpert/MuseoSlab/Museo_Slab_700-webfont.woff") format("woff");
+    }
+  </style>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ── MSE colour tokens ── */
+    :root {
+      --mse-navy:       #273157;
+      --mse-navy-mid:   #485279;
+      --mse-blue:       #214ea3;
+      --mse-blue-light: #2c56a7;
+      --mse-blue-tint:  #ebf0fd;
+      --mse-red:        #c62035;
+      --mse-yellow:     #ffda2c;
+      --mse-green:      #1a7a4a;
+      --mse-bg:         #f3f5fa;
+      --mse-white:      #ffffff;
+      --mse-border:     #dadce4;
+      --mse-text:       #282828;
+      --mse-text-sub:   #6b7280;
+      --mse-masthead:   #f3f5fa;
+
+      /* ── New type system tokens (IBM Plex Serif + Source Sans 3) ── */
+      --heading-font:   'IBM Plex Serif', Georgia, serif;
+      --body-font:      'Source Sans 3', 'Helvetica Neue', Arial, sans-serif;
+
+      /* Active body scale — overridden by the widget */
+      --body-size:      18px;
+      --body-lh:        28px;
+      --para-spacing:   18px;
+    }
+
+    /* ── Compare mode: swap in old fonts ── */
+    body.compare-mode {
+      --heading-font: MuseoSlab, 'Helvetica Neue', Arial, sans-serif;
+      --body-font:    'Helvetica Neue', Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      font-family: var(--body-font);
+      background: var(--mse-bg);
+      color: var(--mse-text);
+    }
+
+    /* ════════════════════════════════
+       MASTHEAD
+    ════════════════════════════════ */
+    .masthead-top { background: var(--mse-masthead); border-bottom: 1px solid #e0e2ea; }
+    .masthead-inner {
+      max-width: 1184px; margin: 0 auto; padding: 0 16px;
+      height: 64px; display: flex; align-items: center;
+    }
+    .mse-logo-link { display: flex; align-items: center; text-decoration: none; flex-shrink: 0; }
+    .mse-logo-text {
+      font-family: MuseoSlab, 'Helvetica Neue', Arial, sans-serif;
+      font-size: 22px; font-weight: 700;
+      color: var(--mse-navy); letter-spacing: -0.3px; line-height: 1;
+    }
+    .masthead-utils { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+    .masthead-search {
+      display: flex; align-items: center;
+      border: 1px solid #c0c4d4; border-radius: 4px;
+      overflow: hidden; background: white;
+    }
+    .masthead-search input {
+      border: none; outline: none; padding: 7px 12px;
+      font-size: 14px; color: var(--mse-text);
+      width: 200px; font-family: var(--body-font);
+    }
+    .masthead-search input::placeholder { color: #9197ae; }
+    .masthead-search button {
+      background: var(--mse-navy); border: none;
+      padding: 8px 14px; cursor: pointer;
+      color: white; font-size: 13px; font-weight: 600;
+      font-family: var(--body-font);
+    }
+    .masthead-btn {
+      padding: 7px 14px; font-size: 13px; font-weight: 500;
+      color: var(--mse-navy); text-decoration: none;
+      border: 1px solid var(--mse-border);
+      border-radius: 4px; background: white;
+      white-space: nowrap;
+    }
+    .back-to-article {
+      padding: 7px 14px; font-size: 13px; font-weight: 600;
+      color: white; text-decoration: none;
+      border-radius: 4px; background: var(--mse-blue);
+      white-space: nowrap;
+    }
+    .back-to-article:hover { background: #1a3d8a; }
+
+    /* ════════════════════════════════
+       NAV BAR
+    ════════════════════════════════ */
+    .nav-bar { background: var(--mse-navy); }
+    .nav-inner { max-width: 1184px; margin: 0 auto; padding: 0 16px; display: flex; align-items: stretch; }
+    .nav-item {
+      display: inline-block; padding: 12px 14px;
+      color: rgba(255,255,255,0.9); text-decoration: none;
+      font-size: 14px; font-weight: 400; white-space: nowrap;
+      border-bottom: 3px solid transparent;
+      transition: background 0.12s, border-color 0.12s;
+      font-family: var(--body-font);
+    }
+    .nav-item:hover { background: var(--mse-navy-mid); border-bottom-color: var(--mse-yellow); color: white; }
+    .nav-item.active { border-bottom-color: var(--mse-yellow); color: white; font-weight: 600; }
+
+    /* ════════════════════════════════
+       PAGE LAYOUT
+    ════════════════════════════════ */
+    .page-wrapper { max-width: 1184px; margin: 0 auto; padding: 0 16px; }
+    .breadcrumb {
+      padding: 12px 0 10px; font-size: 13px; color: var(--mse-text-sub);
+      font-family: var(--body-font);
+    }
+    .breadcrumb a { color: var(--mse-blue-light); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .breadcrumb span { margin: 0 4px; color: #9197ae; }
+    .guide-layout {
+      display: grid; grid-template-columns: 260px 1fr;
+      gap: 20px; align-items: start; padding-bottom: 48px;
+    }
+
+    /* ════════════════════════════════
+       IN-GUIDE NAV
+    ════════════════════════════════ */
+    .in-guide-nav {
+      background: var(--mse-white); border: 1px solid var(--mse-border);
+      border-radius: 4px; position: sticky; top: 16px; overflow: hidden;
+    }
+    .in-guide-nav__header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px; border-bottom: 1px solid var(--mse-border);
+    }
+    .in-guide-nav__title { font-size: 14px; font-weight: 700; color: var(--mse-navy); font-family: var(--body-font); }
+    .in-guide-nav__toggle {
+      background: var(--mse-blue); color: white; border: none;
+      border-radius: 3px; padding: 4px 10px; font-size: 12px;
+      cursor: pointer; font-family: var(--body-font);
+    }
+    .in-guide-nav__list { list-style: none; padding: 8px 0; }
+    .in-guide-nav__list a {
+      display: block; padding: 8px 16px; font-size: 13.5px;
+      color: var(--mse-blue); text-decoration: none;
+      border-left: 3px solid transparent;
+      transition: background 0.12s, border-color 0.12s;
+      font-family: var(--body-font);
+    }
+    .in-guide-nav__list a:hover { background: var(--mse-blue-tint); border-left-color: var(--mse-blue); }
+
+    /* ════════════════════════════════
+       ARTICLE
+    ════════════════════════════════ */
+    .article-card {
+      background: var(--mse-white); border: 1px solid var(--mse-border);
+      border-radius: 4px; overflow: hidden;
+    }
+    .article-hero {
+      position: relative;
+      background: linear-gradient(160deg, #1a2240 0%, var(--mse-navy) 45%, #1e3a5a 100%);
+      padding: 28px 28px 24px; overflow: hidden;
+    }
+    .article-hero::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.35) 100%);
+      pointer-events: none;
+    }
+    .article-hero-content { position: relative; z-index: 1; }
+    .article-hero h1 {
+      font-family: var(--heading-font);
+      font-size: 40px; font-weight: 700; line-height: 48px;
+      color: white; margin-bottom: 12px; letter-spacing: -0.3px;
+    }
+    .article-hero .hero-sub {
+      font-family: var(--body-font);
+      font-size: 20px; font-weight: 400; line-height: 32px;
+      color: rgba(255,255,255,0.92);
+    }
+
+    .article-meta {
+      padding: 14px 28px; border-bottom: 1px solid var(--mse-border);
+      background: var(--mse-white); display: flex;
+      gap: 16px; align-items: center; font-size: 13px;
+      color: var(--mse-text-sub); font-family: var(--body-font);
+    }
+    .article-meta .author { font-weight: 600; color: var(--mse-text); }
+    .article-meta .updated { color: var(--mse-blue); font-weight: 600; }
+
+    /* Article body — all CSS vars driven */
+    .article-body {
+      padding: 24px 28px 32px;
+      font-family: var(--body-font);
+      font-size: var(--body-size);
+      line-height: var(--body-lh);
+      color: var(--mse-text);
+    }
+    .article-body p { margin-bottom: var(--para-spacing); }
+
+    .article-body h2 {
+      font-family: var(--heading-font);
+      font-size: 32px; font-weight: 700; line-height: 40px;
+      color: var(--mse-navy);
+      margin: calc(var(--para-spacing) * 1.75) 0 calc(var(--para-spacing) * 0.75);
+    }
+    .article-body h3 {
+      font-family: var(--heading-font);
+      font-size: 28px; font-weight: 700; line-height: 36px;
+      color: var(--mse-blue);
+      margin: calc(var(--para-spacing) * 1.4) 0 calc(var(--para-spacing) * 0.5);
+    }
+    .article-body h4 {
+      font-family: var(--heading-font);
+      font-size: 24px; font-weight: 700; line-height: 28px;
+      color: var(--mse-navy);
+      margin: calc(var(--para-spacing) * 1.2) 0 calc(var(--para-spacing) * 0.4);
+    }
+
+    .article-body ul, .article-body ol { padding-left: 24px; margin-bottom: var(--para-spacing); }
+    .article-body li { margin-bottom: calc(var(--para-spacing) * 0.5); line-height: var(--body-lh); }
+    .article-body a { color: var(--mse-blue); text-decoration: none; }
+    .article-body a:hover { text-decoration: underline; }
+    .article-body strong { font-weight: 700; }
+    .article-body em { font-style: italic; }
+
+    .tip-widget {
+      background: var(--mse-navy); border-radius: 4px;
+      overflow: hidden; margin-bottom: var(--para-spacing);
+    }
+    .tip-widget__tag {
+      display: inline-block; background: var(--mse-red); color: white;
+      font-family: var(--body-font); font-size: 14px; font-weight: 700;
+      padding: 4px 8px; margin: 12px 0 0 12px;
+    }
+    .tip-widget__body {
+      padding: 10px 14px 14px;
+      font-family: var(--body-font);
+      font-size: var(--body-size); line-height: var(--body-lh); color: white;
+    }
+    .tip-widget__body p { margin-bottom: 0; color: white; }
+    .tip-widget__body strong { color: white; }
+
+    .info-box { background: var(--mse-blue-tint); border-radius: 4px; overflow: hidden; margin-bottom: var(--para-spacing); }
+    .info-box__header {
+      background: var(--mse-navy); padding: 12px 16px;
+      font-family: var(--heading-font);
+      font-size: 20px; font-weight: 700; line-height: 24px; color: white;
+    }
+    .info-box__body {
+      padding: 14px 16px;
+      font-family: var(--body-font);
+      font-size: var(--body-size); line-height: var(--body-lh); color: var(--mse-text);
+    }
+    .info-box__body p { margin-bottom: calc(var(--para-spacing) * 0.6); }
+    .info-box__body p:last-child { margin-bottom: 0; }
+
+    .card-table {
+      width: 100%; border-collapse: collapse;
+      margin-bottom: var(--para-spacing);
+      font-family: var(--body-font);
+      font-size: calc(var(--body-size) * 0.9);
+      border: 1px solid var(--mse-border); border-radius: 4px; overflow: hidden;
+    }
+    .card-table th {
+      background: var(--mse-navy); color: white;
+      padding: 10px 14px; text-align: left; font-weight: 600; font-size: 13px;
+    }
+    .card-table td { padding: 11px 14px; border-bottom: 1px solid var(--mse-border); }
+    .card-table tr:last-child td { border-bottom: none; }
+    .card-table tr:nth-child(even) td { background: #f9fafc; }
+    .card-table tr.top-pick td { background: #f0f4ff; }
+    .card-table .rate { font-weight: 700; color: var(--mse-blue); }
+    .card-table .card-name { font-weight: 600; }
+    .top-pick-badge {
+      display: inline-block; background: var(--mse-red); color: white;
+      font-size: 10px; font-weight: 700; padding: 2px 6px;
+      border-radius: 2px; margin-left: 6px; vertical-align: middle;
+    }
+
+    /* ════════════════════════════════
+       FONT PREVIEW WIDGET
+    ════════════════════════════════ */
+    #font-tool {
+      position: fixed; bottom: 24px; right: 24px;
+      width: 320px; background: white;
+      border: 1px solid #c8ccd8; border-radius: 6px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.14);
+      z-index: 9999;
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      font-size: 14px;
+    }
+    #font-tool.collapsed .tool-body { display: none; }
+    .tool-header {
+      background: var(--mse-navy); color: white;
+      padding: 11px 14px; border-radius: 5px 5px 0 0;
+      display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; user-select: none;
+    }
+    .tool-header-title {
+      font-size: 13.5px; font-weight: 700;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .tool-header-title .arrow { font-size: 10px; transition: transform 0.2s; }
+    #font-tool.collapsed .arrow { transform: rotate(-90deg); }
+    .tool-body { padding: 14px 16px; }
+    .tool-intro { font-size: 12.5px; line-height: 1.55; color: #444; margin-bottom: 14px; }
+
+    /* Compare toggle */
+    .compare-toggle {
+      display: flex; border: 1px solid var(--mse-border);
+      border-radius: 4px; overflow: hidden; margin-bottom: 16px;
+    }
+    .compare-btn {
+      flex: 1; padding: 7px 8px; font-size: 12px; font-weight: 600;
+      border: none; cursor: pointer; background: #f3f5fa;
+      color: #555; transition: background 0.15s, color 0.15s;
+      font-family: inherit; line-height: 1.3; text-align: center;
+    }
+    .compare-btn.active { background: var(--mse-navy); color: white; }
+
+    /* Scale selector */
+    .scale-label {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.6px; color: #888; margin-bottom: 8px;
+    }
+    .scale-pills {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;
+    }
+    .scale-pill {
+      padding: 5px 11px; font-size: 12px; font-weight: 600;
+      border: 1.5px solid var(--mse-border); border-radius: 20px;
+      cursor: pointer; background: white; color: #444;
+      transition: all 0.12s; font-family: inherit;
+    }
+    .scale-pill:hover { border-color: var(--mse-blue); color: var(--mse-blue); }
+    .scale-pill.active { background: var(--mse-blue); border-color: var(--mse-blue); color: white; }
+
+    /* Current values readout */
+    .scale-readout {
+      background: #f3f5fa; border-radius: 4px;
+      padding: 10px 12px; margin-bottom: 14px;
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      gap: 4px;
+    }
+    .readout-item { text-align: center; }
+    .readout-val { font-size: 16px; font-weight: 800; color: var(--mse-navy); line-height: 1; }
+    .readout-lbl { font-size: 10px; color: #888; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.4px; }
+
+    .tool-note { font-size: 12px; color: #555; line-height: 1.5; margin-bottom: 14px; }
+    .tool-buttons { display: flex; gap: 8px; }
+    .btn-submit {
+      flex: 1; padding: 9px 0;
+      background: var(--mse-blue); color: white;
+      border: none; border-radius: 3px; cursor: pointer;
+      font-size: 13px; font-weight: 700; font-family: inherit;
+      transition: background 0.12s;
+    }
+    .btn-submit:hover { background: #1a3d8a; }
+    .btn-dismiss {
+      padding: 9px 14px; border: 1px solid #bbbfcc;
+      background: white; border-radius: 3px; cursor: pointer;
+      font-size: 13px; color: #555; font-family: inherit;
+    }
+
+    /* ── Submitted overlay ── */
+    #submitted-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5); z-index: 99999;
+      align-items: center; justify-content: center;
+    }
+    #submitted-overlay.show { display: flex; }
+    .submitted-card {
+      background: white; border-radius: 8px;
+      padding: 36px 40px; max-width: 420px;
+      text-align: center; box-shadow: 0 8px 40px rgba(0,0,0,0.2);
+    }
+    .submitted-card .checkmark {
+      width: 56px; height: 56px; background: #e8f0fe; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; margin: 0 auto 18px;
+    }
+    .submitted-card h2 {
+      font-family: 'IBM Plex Serif', Georgia, serif;
+      font-size: 22px; color: var(--mse-navy); margin-bottom: 10px;
+    }
+    .submitted-card p { font-size: 14px; color: #555; line-height: 1.6; margin-bottom: 24px; }
+    .btn-view-data {
+      display: inline-block; padding: 11px 24px;
+      background: var(--mse-blue); color: white;
+      border-radius: 4px; text-decoration: none;
+      font-weight: 700; font-size: 14px; margin-right: 8px;
+    }
+    .btn-close-overlay {
+      display: inline-block; padding: 11px 18px;
+      border: 1px solid #bbb; border-radius: 4px;
+      background: white; color: #333;
+      cursor: pointer; font-size: 14px; font-family: inherit;
+    }
+
+    /* ── Footer ── */
+    .site-footer {
+      background: var(--mse-navy); color: rgba(255,255,255,0.6);
+      padding: 28px 20px; margin-top: 8px;
+      font-size: 12px; text-align: center; line-height: 1.7;
+      font-family: var(--body-font);
+    }
+    .site-footer strong { color: white; }
+  </style>
+</head>
+<body>
+
+<!-- ══ MASTHEAD ══ -->
+<div class="masthead-top">
+  <div class="masthead-inner">
+    <a class="mse-logo-link" href="#">
+      <span class="mse-logo-text">MoneySavingExpert</span>
+    </a>
+    <div class="masthead-utils">
+      <div class="masthead-search">
+        <input type="text" placeholder="Search MoneySavingExpert…">
+        <button>Search</button>
+      </div>
+      <a href="index.html" class="back-to-article">← Typography tool</a>
+      <a href="#" class="masthead-btn">Sign in</a>
+    </div>
+  </div>
+</div>
+
+<!-- ══ NAV BAR ══ -->
+<nav class="nav-bar">
+  <div class="nav-inner">
+    <a href="#" class="nav-item active">Cards &amp; Loans</a>
+    <a href="#" class="nav-item">Household Bills</a>
+    <a href="#" class="nav-item">Banking &amp; Savings</a>
+    <a href="#" class="nav-item">Mortgages &amp; Homes</a>
+    <a href="#" class="nav-item">Complain &amp; Reclaim</a>
+    <a href="#" class="nav-item">Travel</a>
+    <a href="#" class="nav-item">Insurance</a>
+    <a href="#" class="nav-item">Shopping</a>
+  </div>
+</nav>
+
+<!-- ══ PAGE BODY ══ -->
+<div class="page-wrapper">
+  <nav class="breadcrumb">
+    <a href="#">Home</a><span>›</span>
+    <a href="#">Credit cards</a><span>›</span>
+    Best balance transfer credit cards
+  </nav>
+
+  <div class="guide-layout">
+
+    <!-- ── In-guide nav ── -->
+    <div class="in-guide-nav">
+      <div class="in-guide-nav__header">
+        <span class="in-guide-nav__title">On this page</span>
+        <button class="in-guide-nav__toggle">Hide</button>
+      </div>
+      <ul class="in-guide-nav__list">
+        <li><a href="#">What is a balance transfer card?</a></li>
+        <li><a href="#">Top picks for May 2025</a></li>
+        <li><a href="#">How to choose the right card</a></li>
+        <li><a href="#">The eligibility calculator</a></li>
+        <li><a href="#">The golden rules</a></li>
+        <li><a href="#">Will I be accepted?</a></li>
+        <li><a href="#">When the 0% period ends</a></li>
+        <li><a href="#">Impact on your credit score</a></li>
+      </ul>
+    </div>
+
+    <!-- ── Article ── -->
+    <div class="article-card">
+
+      <div class="article-hero">
+        <div class="article-hero-content">
+          <h1>Best balance transfer credit cards</h1>
+          <p class="hero-sub">Shift existing card debt to 0% interest for up to 38 months</p>
+        </div>
+      </div>
+
+      <div class="article-meta">
+        <span>By <span class="author">Martin Lewis &amp; the MSE Team</span></span>
+        <span class="updated">Updated: 6 May 2025</span>
+        <span>10 min read</span>
+      </div>
+
+      <div class="article-body" id="article-content">
+
+        <p>A <strong>balance transfer credit card</strong> lets you shift debt from one or more credit cards to a new card — usually at 0% interest for a set period. Done right, it's one of the most powerful debt-busting tools around. This guide explains exactly how they work, which cards top our best buys, and the gotchas to avoid.</p>
+
+        <div class="tip-widget">
+          <span class="tip-widget__tag">MSE Top Tip</span>
+          <div class="tip-widget__body">
+            <p>Even moving £2,000 of debt from a typical 22% APR card to a 0% balance transfer card can save you over <strong>£440 in interest</strong> over 24 months. Always clear your balance before the 0% period ends.</p>
+          </div>
+        </div>
+
+        <h2>What is a 0% balance transfer credit card?</h2>
+
+        <p>When you take out a balance transfer card, the new provider pays off your existing card debt and moves it onto the new card. You then repay the new card — ideally at 0% interest for the promotional period. Most cards charge a one-off <strong>balance transfer fee</strong> of between 1% and 3.5% of the amount moved, though some fee-free deals exist.</p>
+
+        <p>For example, if you have £3,000 on a card charging 23% APR, you're paying around £690 a year in interest alone. Move it to a 0% deal and every penny of your repayment reduces the actual debt.</p>
+
+        <div class="info-box">
+          <div class="info-box__header">First, a quick overview of balance transfers</div>
+          <div class="info-box__body">
+            <p>A balance transfer moves your debt from one card to a new card, ideally at 0% interest, to stop it growing.</p>
+            <p>Most cards charge a small one-off fee (typically 1–3.5%) but you'll usually save far more in avoided interest.</p>
+            <p>Use our eligibility calculator to check your chances before applying — it won't affect your credit score.</p>
+          </div>
+        </div>
+
+        <h2>Our top picks for May 2025</h2>
+
+        <p>We update this guide regularly as deals change. These are the strongest options available right now based on longest 0% period, lowest fees, and likelihood of acceptance for most applicants.</p>
+
+        <table class="card-table">
+          <thead>
+            <tr>
+              <th>Card</th><th>0% Period</th><th>Transfer Fee</th><th>Rep APR after</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="top-pick">
+              <td><span class="card-name">Barclaycard Platinum</span><span class="top-pick-badge">TOP PICK</span></td>
+              <td><span class="rate">29 months</span></td><td>3.45%</td><td>24.9%</td>
+            </tr>
+            <tr>
+              <td class="card-name">HSBC Balance Transfer</td>
+              <td><span class="rate">27 months</span></td><td>2.99%</td><td>23.9%</td>
+            </tr>
+            <tr>
+              <td class="card-name">Virgin Money 25 Month</td>
+              <td><span class="rate">25 months</span></td><td>2.69%</td><td>21.9%</td>
+            </tr>
+            <tr>
+              <td class="card-name">Santander All in One</td>
+              <td><span class="rate">20 months</span></td><td>0% fee</td><td>22.9%</td>
+            </tr>
+            <tr>
+              <td class="card-name">NatWest Balance Transfer</td>
+              <td><span class="rate">19 months</span></td><td>1.99%</td><td>22.9%</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h2>How to choose the right card</h2>
+
+        <p>The longest 0% period isn't always the best option. Here's how to think through the decision:</p>
+
+        <ul>
+          <li><strong>Know your debt amount.</strong> The bigger your balance, the more worthwhile a longer 0% period is — even with a higher fee.</li>
+          <li><strong>Check your monthly repayments.</strong> Divide your balance by the number of 0% months. Can you clear it in time?</li>
+          <li><strong>Consider fee-free cards.</strong> If your debt is under £1,500 or you can clear it in 18 months, a fee-free card may cost less overall.</li>
+          <li><strong>Use the eligibility calculator first.</strong> Applying and being rejected damages your credit score. Always soft-check first.</li>
+          <li><strong>Don't spend on a balance transfer card.</strong> Purchases usually attract full interest from day one unless it's also a 0% purchase card.</li>
+        </ul>
+
+        <h3>How the fee works</h3>
+
+        <p>Say you're moving £3,000 and the card has a 2.9% balance transfer fee. You'd pay £87 upfront (added to your balance), giving you £3,087 to clear. Even so, that's far cheaper than months of 20%+ interest on the original debt.</p>
+
+        <h2>The golden rules</h2>
+
+        <ol>
+          <li><strong>Always make at least the minimum payment.</strong> Miss one and you can lose the 0% deal entirely, reverting to the full APR immediately.</li>
+          <li><strong>Set up a direct debit.</strong> Even a small automated payment protects your promotional rate.</li>
+          <li><strong>Mark the end date in your calendar.</strong> Set a reminder 2 months before the 0% period ends so you can transfer again or clear the balance.</li>
+          <li><strong>Don't close old cards immediately.</strong> Your credit utilisation ratio matters for your score. Keep old cards open but unused.</li>
+          <li><strong>Never withdraw cash.</strong> Cash withdrawals carry no 0% period and attract a hefty fee from day one.</li>
+        </ol>
+
+        <h2>Will I be accepted?</h2>
+
+        <p>Approval depends on your credit history, income, existing debts, and the lender's current risk appetite. Cards with the longest 0% periods tend to be reserved for people with good-to-excellent credit. If your score is average or you've had issues in the past, look at mid-table options — a 12-month 0% deal is still far better than paying 22% APR indefinitely.</p>
+
+        <h4>What if I'm rejected?</h4>
+
+        <p>Don't panic — and don't immediately apply for another card. Each application leaves a hard search on your credit file. Give it 3–6 months, work on your score, and use a soft-search eligibility checker next time to gauge your chances before committing.</p>
+
+        <h2>When the 0% period ends</h2>
+
+        <p>Once the promotional period expires, any remaining balance starts accruing interest at the card's standard purchase APR — typically between 20% and 28%. Your options at that point are to transfer the remaining balance to a new 0% card, pay off the remainder in full, or accept the standard rate if the balance is now small enough to be manageable.</p>
+
+        <h2>Impact on your credit score</h2>
+
+        <p>Done correctly, balance transfers can actually <em>help</em> your credit score over time. Paying down debt reduces your credit utilisation ratio, which is one of the biggest factors in credit scoring models. The initial hard search when you apply will cause a small, temporary dip — usually recovered within 3–6 months of responsible use.</p>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <p><strong>MoneySavingExpert.com</strong> — internal design research prototype · not for publication</p>
+</footer>
+
+<!-- ══ FONT PREVIEW WIDGET ══ -->
+<div id="font-tool">
+  <div class="tool-header" onclick="toggleWidget()">
+    <span class="tool-header-title">
+      <span class="arrow">▼</span> Font scale preview tool
+    </span>
+  </div>
+  <div class="tool-body">
+
+    <p class="tool-intro">Preview the new MSE type system — IBM Plex Serif + Source Sans 3. Toggle between new and current fonts, then pick a body scale that feels right.</p>
+
+    <!-- Compare toggle -->
+    <div class="scale-label">Font set</div>
+    <div class="compare-toggle">
+      <button class="compare-btn active" id="btn-new" onclick="setFontMode('new')">
+        New system<br><span style="font-weight:400;font-size:10px;opacity:0.8;">IBM Plex Serif + Source Sans 3</span>
+      </button>
+      <button class="compare-btn" id="btn-current" onclick="setFontMode('current')">
+        Current MSE<br><span style="font-weight:400;font-size:10px;opacity:0.8;">MuseoSlab + Helvetica</span>
+      </button>
+    </div>
+
+    <!-- Body scale selector -->
+    <div class="scale-label">Body text scale</div>
+    <div class="scale-pills">
+      <button class="scale-pill" onclick="setScale('xl')">Body XL</button>
+      <button class="scale-pill" onclick="setScale('l')">Body L</button>
+      <button class="scale-pill active" onclick="setScale('m')">Body M <span style="opacity:0.6;font-weight:400;font-size:10px">base</span></button>
+      <button class="scale-pill" onclick="setScale('s')">Body S</button>
+      <button class="scale-pill" onclick="setScale('caption')">Caption</button>
+      <button class="scale-pill" onclick="setScale('legal')">Legal</button>
+    </div>
+
+    <!-- Live readout -->
+    <div class="scale-readout">
+      <div class="readout-item">
+        <div class="readout-val" id="ro-size">18px</div>
+        <div class="readout-lbl">Font size</div>
+      </div>
+      <div class="readout-item">
+        <div class="readout-val" id="ro-lh">28px</div>
+        <div class="readout-lbl">Line height</div>
+      </div>
+      <div class="readout-item">
+        <div class="readout-val" id="ro-ratio">156%</div>
+        <div class="readout-lbl">LH ratio</div>
+      </div>
+    </div>
+
+    <p class="tool-note">Headings are fixed to the spec (IBM Plex Serif 700). Body scale only affects running text.</p>
+
+    <div class="tool-buttons">
+      <button class="btn-submit" onclick="submitPreference()">Submit preference</button>
+      <button class="btn-dismiss" onclick="dismissWidget()">✕</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ SUBMITTED OVERLAY ══ -->
+<div id="submitted-overlay">
+  <div class="submitted-card">
+    <div class="checkmark">✓</div>
+    <h2>Preference saved</h2>
+    <p>Your font and scale preference has been logged. View the aggregate data or keep exploring.</p>
+    <a href="data.html" class="btn-view-data">View data →</a>
+    <button class="btn-close-overlay" onclick="closeOverlay()">Keep reading</button>
+  </div>
+</div>
+
+<script>
+  // ── Type scale definitions (from spec) ──
+  const SCALES = {
+    xl:      { size: 23, lh: 36, label: 'Body XL' },
+    l:       { size: 20, lh: 32, label: 'Body L' },
+    m:       { size: 18, lh: 28, label: 'Body M' },
+    s:       { size: 16, lh: 24, label: 'Body S' },
+    caption: { size: 14, lh: 20, label: 'Caption' },
+    legal:   { size: 12, lh: 16, label: 'Legal' },
+  };
+
+  let activeScale = 'm';
+  let activeMode  = 'new';
+
+  function setScale(key) {
+    activeScale = key;
+    const s = SCALES[key];
+    const root = document.documentElement;
+    root.style.setProperty('--body-size',    s.size + 'px');
+    root.style.setProperty('--body-lh',      s.lh   + 'px');
+    root.style.setProperty('--para-spacing', Math.round(s.lh * 0.65) + 'px');
+
+    document.getElementById('ro-size').textContent  = s.size + 'px';
+    document.getElementById('ro-lh').textContent    = s.lh   + 'px';
+    document.getElementById('ro-ratio').textContent = Math.round(s.lh / s.size * 100) + '%';
+
+    document.querySelectorAll('.scale-pill').forEach(b => b.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+  }
+
+  function setFontMode(mode) {
+    activeMode = mode;
+    if (mode === 'current') {
+      document.body.classList.add('compare-mode');
+      document.getElementById('btn-new').classList.remove('active');
+      document.getElementById('btn-current').classList.add('active');
+    } else {
+      document.body.classList.remove('compare-mode');
+      document.getElementById('btn-new').classList.add('active');
+      document.getElementById('btn-current').classList.remove('active');
+    }
+  }
+
+  function toggleWidget() {
+    document.getElementById('font-tool').classList.toggle('collapsed');
+  }
+
+  function dismissWidget() {
+    document.getElementById('font-tool').style.display = 'none';
+  }
+
+  function submitPreference() {
+    const s = SCALES[activeScale];
+    const entry = {
+      page:      'fonts',
+      scale:     activeScale,
+      scaleLabel: s.label,
+      fontSize:  s.size,
+      lineHeight: s.lh,
+      fontMode:  activeMode,
+      timestamp: Date.now(),
+    };
+    const existing = JSON.parse(localStorage.getItem('mse_font_pref_data') || '[]');
+    existing.push(entry);
+    localStorage.setItem('mse_font_pref_data', JSON.stringify(existing));
+    document.getElementById('submitted-overlay').classList.add('show');
+    document.getElementById('font-tool').style.display = 'none';
+  }
+
+  function closeOverlay() {
+    document.getElementById('submitted-overlay').classList.remove('show');
+  }
+</script>
+
+</body>
+</html>
